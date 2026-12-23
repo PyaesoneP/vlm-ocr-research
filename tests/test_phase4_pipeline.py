@@ -10,7 +10,11 @@ from pipeline.alignment import align_text_boxes_to_geometry, text_similarity
 from pipeline.contracts import ErrorFinding, PipelineOutput, TextBox
 from pipeline.localization import bbox_from_word_indices
 from pipeline.metrics import NOT_APPLICABLE, compute_truthfulness_metrics, evaluate_phase4_output
-from pipeline.model_registry import STAGE1_MODEL_REGISTRY
+from pipeline.model_registry import (
+    STAGE1_MODEL_REGISTRY,
+    automated_artifact_text_sources,
+    saved_artifact_text_sources,
+)
 from pipeline.parsing import parse_model_json
 from pipeline.strategies import SinglePassStrategy, TwoStageStrategy
 from scripts.benchmark_phase4 import (
@@ -172,6 +176,16 @@ class Phase4PipelineTests(unittest.TestCase):
             parse_two_stage_strategy_name("two_stage_qwen_text_tesseract_boxes").name,
             "two_stage__qwen3vl_4b_wordlevel__tesseract_word_boxes__qwen3vl_4b_grader",
         )
+
+    def test_artifact_sources_are_named_without_files_but_run_only_with_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIn("florence2_large_wordlevel", saved_artifact_text_sources(root))
+            self.assertEqual(automated_artifact_text_sources(root), {})
+            path = saved_artifact_text_sources(root)["florence2_large_wordlevel"]
+            path.parent.mkdir(parents=True)
+            path.write_text("[]")
+            self.assertEqual(list(automated_artifact_text_sources(root)), ["florence2_large_wordlevel"])
 
     def test_live_stage1_strategy_uses_same_stage1_boxes(self) -> None:
         spec = parse_two_stage_strategy_name(

@@ -35,6 +35,7 @@ from pipeline.model_registry import (
     automated_artifact_text_sources,
     live_local_text_sources,
     registry_metadata,
+    saved_artifact_text_sources,
 )
 from pipeline.prompts import CROP_VERBATIM_WORD_PROMPT, VERBATIM_WORD_OCR_PROMPT
 from pipeline.strategies import SinglePassStrategy, TwoStageStrategy
@@ -56,7 +57,7 @@ QWEN_BBOX_PATTERN = re.compile(r"\[(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\]\s*")
 
 STAGE1_TEXT_SOURCES = {
     "realworld_source_text": REALWORLD_GROUND_TRUTH_PATH,
-    **automated_artifact_text_sources(PROJECT_ROOT),
+    **saved_artifact_text_sources(PROJECT_ROOT),
 }
 
 LIVE_STAGE1_TEXT_SOURCES = set(live_local_text_sources())
@@ -316,7 +317,10 @@ def load_stage1_artifact(source_name: str) -> dict[str, dict[str, Any]]:
     if path is None:
         raise KeyError(f"Unknown Stage 1 text source: {source_name}")
     if not path.exists():
-        return {}
+        raise FileNotFoundError(
+            f"{source_name} needs {path.relative_to(PROJECT_ROOT)}, which is not in Git. "
+            "Run that model's benchmark first, or choose a live text source."
+        )
     data = json.loads(path.read_text())
     entries = data.get("images", []) if isinstance(data, dict) else data
     return {entry["image"]: entry for entry in entries}
@@ -1980,11 +1984,11 @@ def expand_text_sources(source_names: list[str], dataset: str) -> list[str]:
         if source_name == "all_live_local":
             expanded.extend(sorted(LIVE_STAGE1_TEXT_SOURCES))
         elif source_name == "all_automated_artifacts":
-            expanded.extend(sorted(name for name in STAGE1_TEXT_SOURCES if name != "realworld_source_text"))
+            expanded.extend(sorted(automated_artifact_text_sources(PROJECT_ROOT)))
         elif source_name == "all_available":
             expanded.extend(sorted(LIVE_STAGE1_TEXT_SOURCES))
             if dataset != "realworld":
-                expanded.extend(sorted(name for name in STAGE1_TEXT_SOURCES if name != "realworld_source_text"))
+                expanded.extend(sorted(automated_artifact_text_sources(PROJECT_ROOT)))
         else:
             expanded.append(source_name)
 

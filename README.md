@@ -264,4 +264,6 @@ vlm-ocr-research/
 
 ## License
 
-Apache 2.0. See [LICENSE](./LICENSE).
+The code and documentation are Apache 2.0. See [LICENSE](./LICENSE).
+
+That licence does not cover the handwriting images in `benchmark/test_dataset/handwritten/`, or the visualizations drawn over them. They come from the [IAM Handwriting Database](https://fki.tic.heia-fr.ch/databases/iam-handwriting-database), which is available for non-commercial research use under its own terms.

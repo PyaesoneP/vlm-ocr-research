@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The unit tests and dataset checks need no model packages.
+      - run: pip install pillow
+      - run: python -m unittest discover -s tests
+      - name: Check the held-out set's annotations
+        run: >
+          python scripts/validate_realworld_dataset.py
+          --dataset benchmark/test_dataset/realworld_heldout_writing_errors.json
+          --image-dir benchmark/test_dataset/realworld_heldout_raw
+          --expected-pages 40 --expected-clean 20 --expected-positive 20 --expected-errors 40
+          --allow-skeleton
