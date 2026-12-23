@@ -4,9 +4,16 @@
 [![Hardware: RTX 5070 Ti](https://img.shields.io/badge/hardware-RTX%205070%20Ti%20(12GB)-green)](.)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-orange)](./LICENSE)
 
-Empirical evaluation of open-source OCR and vision-language models for a handwritten English essay feedback pipeline. The system must (1) transcribe difficult handwriting exactly as written, (2) localize writing errors with bounding boxes, (3) recover reading order on unruled paper, and (4) generate natural-language feedback. The research target is to match or beat a commercial cloud pipeline (Google Document AI + Gemini) while running locally where possible at lower latency and zero marginal cost. Results are marked local/API/cloud/manual where relevant; nothing below is a hypothetical model-card claim.
+Can open models read a student's handwritten essay, mistakes included, well enough to mark it? This project tests 14 of them against Google Document AI, on a 12 GB laptop GPU where possible.
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cer-leaderboard-dark.svg">
+  <img src="docs/images/cer-leaderboard-light.svg" alt="Bar chart of character error rate for 14 models. Six beat Google Document AI's 0.095, led by Hunyuan VL at 0.015 (five images, by hand) and Qwen3-VL-4B at 0.022. EasyOCR is last at 0.628.">
+</picture>
+
+**Reading clean handwriting is close to solved. Reading mistakes is not.** The best models quietly correct a student's spelling as they transcribe, so the marker never sees the error. The best local pipeline so far finds errors with an F1 of 0.585, short of the 0.75 target.
+
+The full pipeline must transcribe exactly what was written, place each word on the page, recover the reading order, and explain the errors. All results here were measured in this project unless marked as a vendor's figure.
 
 ## Contents
 
