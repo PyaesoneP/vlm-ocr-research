@@ -426,15 +426,26 @@ def live_local_text_sources() -> list[str]:
     ]
 
 
+def saved_artifact_text_sources(project_root: Path) -> dict[str, Path]:
+    """Every registered artifact source, whether or not its file is present.
+
+    Result files are git-ignored, so a name must stay valid on a fresh clone;
+    only actually running a source needs its file.
+    """
+    return {
+        name: project_root / spec.artifact_relpath
+        for name, spec in STAGE1_MODEL_REGISTRY.items()
+        if spec.automated_matrix and spec.artifact_relpath is not None
+    }
+
+
 def automated_artifact_text_sources(project_root: Path) -> dict[str, Path]:
-    paths: dict[str, Path] = {}
-    for name, spec in STAGE1_MODEL_REGISTRY.items():
-        if not spec.automated_matrix or spec.artifact_relpath is None:
-            continue
-        path = project_root / spec.artifact_relpath
-        if path.exists():
-            paths[name] = path
-    return paths
+    """Artifact sources that can run now, because their file exists."""
+    return {
+        name: path
+        for name, path in saved_artifact_text_sources(project_root).items()
+        if path.exists()
+    }
 
 
 def registry_metadata(project_root: Path) -> dict[str, dict]:
